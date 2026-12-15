@@ -132,7 +132,7 @@
         <div class="brief-summary"><div><label class="group-name" for="prompt">¿Qué quieres crear?</label><textarea id="prompt" placeholder="Ej. musgo verde creciendo donde pasa mi mano, o varias siluetas de mi cuerpo dibujadas en grafito…"></textarea></div></div>
         <div class="format-choice"><span>¿Cómo quieres recibir tu pieza?</span><div class="mode-row"><button type="button" class="mode-choice active" data-output="photo" aria-pressed="true">Foto</button><button type="button" class="mode-choice" data-output="video" aria-pressed="false">Video</button></div><small class="output-mode-note" id="outputModeNote" aria-live="polite">Foto fija · guarda una imagen del movimiento.</small></div>
         <div class="format-controls"><label for="formatPreset">Formato de salida</label><select id="formatPreset"><option value="square">Cuadrado · 1:1</option><option value="instagram">Instagram publicación · 4:5</option><option value="story">Instagram historia / reel · 9:16</option><option value="landscape">Horizontal · 16:9</option><option value="custom">Medida libre · ancho × alto</option></select><div class="custom-dimensions" id="customDimensions" hidden><label>Ancho <input id="customWidth" type="number" min="128" max="8192" value="1600"></label><span>×</span><label>Alto <input id="customHeight" type="number" min="128" max="8192" value="1200"></label></div></div>
-        <details class="audio-options"><summary>Sonido del performance <span>Audio · carácter · intensidad</span></summary><div class="audio-controls"><label><input id="audioEnabled" type="checkbox" checked> Crear sonido</label><label for="audioStyle">Carácter</label><select id="audioStyle"><option value="resonance">Resonancia</option><option value="water">Agua</option><option value="pulse">Pulso</option><option value="grain">Grano</option></select><label for="audioLevel">Intensidad</label><input id="audioLevel" type="range" min="5" max="60" value="30"><p>Durante el registro, el movimiento lento suena grave y el rápido más agudo. Al detenerte, el sonido se desvanece. Puedes guardar esta misma pista en el paso 03.</p></div></details><details class="brief-options"><summary>Personalizar intención <span>Imagen · forma · color · material · proyecto</span></summary>
+        <details class="audio-options"><summary>Sonido del performance <span>Audio · carácter · intensidad</span></summary><div class="audio-controls"><label><input id="audioEnabled" type="checkbox" checked> Crear sonido</label><label for="audioStyle">Carácter</label><select id="audioStyle"><option value="resonance">Resonancia</option><option value="water">Agua</option><option value="pulse">Pulso</option><option value="grain">Grano</option></select><label for="audioLevel">Intensidad</label><input id="audioLevel" type="range" min="5" max="60" value="25"><p>Durante el registro, el movimiento lento suena grave y el rápido más agudo. Al detenerte, el sonido se desvanece. Puedes guardar esta misma pista en el paso 03.</p></div></details><details class="brief-options"><summary>Personalizar intención <span>Imagen · forma · color · material · proyecto</span></summary>
           <div class="brief-grid">
             <div class="brief-group"><label class="group-name">Imagen que se crea</label><div class="checks"><label class="check-chip"><input type="radio" name="imageType" value="promptOnly" checked> Solo utilizar prompt</label><label class="check-chip"><input type="radio" name="imageType" value="drawing"> Dibujo del movimiento</label><label class="check-chip"><input type="radio" name="imageType" value="cloth"> Tela en movimiento</label><label class="check-chip"><input type="radio" name="imageType" value="painting"> Pintura gestual</label><label class="check-chip"><input type="radio" name="imageType" value="grass"> Césped que crece</label><label class="check-chip"><input type="radio" name="imageType" value="light"> Destellos de luz</label></div></div>
             <div class="brief-group"><label class="group-name">Forma del recorrido</label><div class="checks"><label class="check-chip"><input type="radio" name="shape" value="promptOnly" checked> Solo utilizar prompt</label><label class="check-chip"><input type="radio" name="shape" value="figure"> Figura en movimiento</label><label class="check-chip"><input type="radio" name="shape" value="material"> Pliegues y ondas</label><label class="check-chip"><input type="radio" name="shape" value="flower"> Pétalos</label><label class="check-chip"><input type="radio" name="shape" value="round"> Círculos concéntricos</label><label class="check-chip"><input type="radio" name="shape" value="brush"> Pincelada amplia</label></div></div>
@@ -200,9 +200,15 @@
     let stream=null,running=false,recording=false,motionBaselineReady=false,hasTexture=false,toneWasChosen=false,audioContext=null,audioBus=null,audioDestination=null,audioRecorder=null,audioStopPromise=null,lastAudioBlob=null,audioVoice=null,audioActive=false,lastSoundAt=0,audioToneIndex=0,color='#aeb8bf',surfaceColor='#f1efe9',frame=0,lastDetect=0,handTracker=null,lastPose='none',candidate='',candidateCount=0,outputMode='photo',recorder=null,recorderStopPromise=null,videoChunks=[],lastVideoBlob=null,brushX=512,brushY=512,brushAngle=0,previousPalm=null,previousPalmTime=0,lastHandSeen=0,movementSpeed=.25,lastSpeedBand="",stampMemory=[],stampCount=0,lastStamp=0,lastBodyStamp=0,lastFlowPoint=null,lastBodyFlowPoint=null,finalVideoUrl=null,mirrorCamera=true,formatWasChosen=false,sizeWasChosen=false,materialWasChosen=false,shapeWasChosen=false;
     async function prepareAudio(){if(!$('#audioEnabled').checked)return false;try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return false;if(!audioContext){audioContext=new AudioCtx();audioBus=audioContext.createGain();audioBus.connect(audioContext.destination);audioDestination=audioContext.createMediaStreamDestination();audioBus.connect(audioDestination);}if(audioContext.state==='suspended')await audioContext.resume();return true;}catch(e){return false;}}
     function audioProfile(){
-      const kind=materialKind(),bases={grass:146.83,graphite:130.81,textile:174.61,fluid:196,light:220};
+      const kind=materialKind(),bases={grass:130.81,graphite:123.47,textile:146.83,fluid:155.56,light:164.81};
       const style=$('#audioStyle').value;
-      return {base:bases[kind]||164.81,wave:style==='grain'?'sawtooth':style==='pulse'?'square':style==='water'?'triangle':'sine'};
+      return {base:bases[kind]||138.59,wave:style==='grain'?'grain':style==='pulse'?'pulse':style==='water'?'triangle':'sine'};
+    }
+    function setSoftWave(osc,wave){
+      if(wave==='grain'||wave==='pulse'){
+        const harmonics=wave==='grain'?[0,1,.20,.09,.03]:[0,1,.13,.06,.02];
+        osc.setPeriodicWave(audioContext.createPeriodicWave(new Float32Array(harmonics.length),new Float32Array(harmonics)));
+      }else osc.type=wave;
     }
     function pitchStatus(text){const label=$('#movementPitch');if(label.textContent!==text)label.textContent=text;}
     async function startPerformanceAudio(){
@@ -215,10 +221,10 @@
         if(!ok){pitchStatus('Sonido no disponible en este navegador');return;}
         audioActive=true;audioStopPromise=null;lastAudioBlob=null;audioMotionLevel=0;lastAudioMotionAt=0;lastAudioUpdate=0;lastAudioUiAt=0;
         const profile=audioProfile(),now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain(),filter=audioContext.createBiquadFilter();
-        osc.type=profile.wave;osc.frequency.value=profile.base*.75;filter.type='lowpass';filter.frequency.value=1500;gain.gain.value=0;
+        setSoftWave(osc,profile.wave);osc.frequency.value=profile.base*.85;filter.type='lowpass';filter.frequency.value=550;filter.Q.value=.5;gain.gain.value=0;
         osc.connect(filter);filter.connect(gain);gain.connect(audioBus);osc.start(now);
         osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect();};
-        audioVoice={osc,gain,filter,base:profile.base};pitchStatus('Sonido · muévete para sonar');
+        audioVoice={osc,gain,filter,base:profile.base,wave:profile.wave};pitchStatus('Sonido · muévete para sonar');
         if(window.MediaRecorder&&audioDestination){
           try{
             const mimeType=['audio/mpeg','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported?.(t));
@@ -253,16 +259,16 @@
         const energy=Math.min(1,total/40000),target=Math.min(1,Math.max(velocity,energy*(useHand?.45:.8)));
         audioMotionLevel+=(target-audioMotionLevel)*(1-Math.exp(-dt/110));
       }else if(!lastAudioMotionAt||now-lastAudioMotionAt>180){
-        audioMotionLevel=0;audioVoice.gain.gain.setTargetAtTime(0,t,.09);
+        audioMotionLevel=0;audioVoice.gain.gain.setTargetAtTime(0,t,.15);
         if(now-lastAudioUiAt>160){pitchStatus('Sonido · en silencio');lastAudioUiAt=now;}
         return;
       }
-      const profile=audioProfile(),frequency=profile.base*.75*Math.pow(2,audioMotionLevel*2.35);
-      if(audioVoice.osc.type!==profile.wave)audioVoice.osc.type=profile.wave;
-      audioVoice.osc.frequency.setTargetAtTime(frequency,t,.07);
-      audioVoice.filter.frequency.setTargetAtTime(700+audioMotionLevel*3500,t,.1);
-      const volume=Number($('#audioLevel').value)/100*.18*(.55+audioMotionLevel*.45);
-      audioVoice.gain.gain.setTargetAtTime(volume,t,.035);
+      const profile=audioProfile(),frequency=profile.base*.85*Math.pow(2,audioMotionLevel*1.25);
+      if(audioVoice.wave!==profile.wave){setSoftWave(audioVoice.osc,profile.wave);audioVoice.wave=profile.wave;}
+      audioVoice.osc.frequency.setTargetAtTime(frequency,t,.14);
+      audioVoice.filter.frequency.setTargetAtTime(420+audioMotionLevel*350,t,.15);
+      const volume=Number($('#audioLevel').value)/100*.12*(.55+audioMotionLevel*.45);
+      audioVoice.gain.gain.setTargetAtTime(volume,t,.07);
       if(now-lastAudioUiAt>160){pitchStatus('Sonido · '+(audioMotionLevel<.34?'grave':audioMotionLevel<.67?'medio':'agudo')+' · '+Math.round(frequency)+' Hz');lastAudioUiAt=now;}
     }
     async function stopPerformanceAudio(){
